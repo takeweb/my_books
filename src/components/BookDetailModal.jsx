@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { supabase } from "../libs/supabaseClient";
-import { getBookCoverUrl, getStatusSelectData, getTagSelectData } from "../libs/bookUtil";
+import {
+  getBookCoverUrl,
+  getFormatSelectData,
+  getStatusSelectData,
+  getTagSelectData,
+} from "../libs/bookUtil";
 import TagInput from "./TagInput";
 
 // Safariは空のdate入力に当日の日付をプレースホルダー表示するため、未入力時にdate-emptyを付与する（style.css参照）
@@ -18,9 +23,13 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
   const [statuses, setStatuses] = useState([]); // ステータス一覧
   const [selectedStatus, setSelectedStatus] = useState(""); // 選択されたステータス
   const [rating, setRating] = useState(null); // 星評価（1〜5、nullは未評価）
+  const [formats, setFormats] = useState([]); // 判型一覧
+  const initialFormatId = book.format_id != null ? String(book.format_id) : "";
+  const [selectedFormat, setSelectedFormat] = useState(initialFormatId); // 選択された判型
 
   useEffect(() => {
     getStatusSelectData(supabase).then((data) => setStatuses(data || []));
+    getFormatSelectData(supabase).then((data) => setFormats(data || []));
   }, []);
 
   useEffect(() => {
@@ -82,6 +91,24 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
     }
 
     try {
+      // 判型を変更したときは books を更新する（判型は本そのものの情報なので、全ユーザーに反映される）
+      if (selectedFormat !== "" && selectedFormat !== initialFormatId) {
+        const { data: updatedBooks, error: formatError } = await supabase
+          .from("books")
+          .update({ format_id: Number(selectedFormat) })
+          .eq("id", book.id)
+          .select("id");
+
+        // RLS で更新が許可されていないと、エラーにならず 0 件更新になる
+        if (formatError || !updatedBooks || updatedBooks.length === 0) {
+          console.error("判型の更新に失敗しました:", formatError);
+          alert(
+            `判型の更新に失敗しました。${formatError ? `\n${formatError.message}` : ""}`
+          );
+          return;
+        }
+      }
+
       // 未登録のタグを作成する（本のタグを消す前に作り、失敗しても既存のタグ付けは残す）
       const newTagNames = [
         ...new Set(selectedTags.filter((t) => t.id == null).map((t) => t.tag_name)),
@@ -229,9 +256,27 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
               <p className="whitespace-nowrap">
                 <strong>ISBN-13:</strong> {book.isbn || "-"}
               </p>
-              <p>
-                <strong>判型:</strong> {book.format_name || "-"}
-              </p>
+              <div className="flex items-center">
+                <label htmlFor="format-select-modal" className="mr-2">
+                  <strong>判型:</strong>
+                </label>
+                <select
+                  id="format-select-modal"
+                  value={selectedFormat}
+                  onChange={(e) => setSelectedFormat(e.target.value)}
+                  className="px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-gray-800 shadow-sm min-w-32"
+                >
+                  {/* 判型一覧の取得前や未設定のときに表示する */}
+                  {(selectedFormat === "" || formats.length === 0) && (
+                    <option value={selectedFormat}>{book.format_name || "-"}</option>
+                  )}
+                  {formats.map((format) => (
+                    <option key={format.id} value={String(format.id)}>
+                      {format.format_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <p>
                 <strong>頁数:</strong> {book.pages ? `${book.pages}ページ` : "-"}
               </p>
