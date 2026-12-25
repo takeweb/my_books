@@ -297,7 +297,7 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
             </div>
           </div>
 
-          {/* タブ: 入力中の内容を保つため、表示していないタブは隠すだけにする */}
+          {/* タブ: 入力中の内容と高さを保つため、表示していないタブは見えなくするだけにする */}
           <div role="tablist" className="mt-4 flex border-b border-gray-300">
             {TABS.map((tab) => (
               <button
@@ -319,116 +319,122 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
             ))}
           </div>
 
-          <div
-            role="tabpanel"
-            id="tabpanel-management"
-            aria-labelledby="tab-management"
-            hidden={activeTab !== "management"}
-          >
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-              {/* 購入日（左）・ステータス（右） */}
-              <div className="flex items-center">
-                <label
-                  htmlFor="purchase-date"
-                  className="block text-sm font-medium text-gray-700 mr-2"
-                >
-                  <strong>購入日:</strong>
-                </label>
-                <input
-                  type="date"
-                  id="purchase-date"
-                  value={purchaseDate}
-                  onChange={(e) => setPurchaseDate(e.target.value)}
-                  className={`block w-48 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm p-2 ${emptyDateClass(purchaseDate)}`}
-                />
-              </div>
-              <div className="flex items-center">
-                <label
-                  htmlFor="status-select-modal"
-                  className="block text-sm font-medium text-gray-700 mr-2"
-                >
-                  <strong>ステータス:</strong>
-                </label>
-                <select
-                  id="status-select-modal"
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-gray-800 shadow-sm min-w-32"
-                >
-                  <option value="">未設定</option>
-                  {statuses.map((status) => (
-                    <option key={status.id} value={status.id}>
-                      {status.status_name}
-                    </option>
-                  ))}
-                </select>
+          {/* 2つのタブを同じ場所に重ね、高さを高い方に揃える */}
+          <div className="grid grid-cols-1">
+            <div
+              role="tabpanel"
+              id="tabpanel-management"
+              aria-labelledby="tab-management"
+              className={`col-start-1 row-start-1 min-w-0 ${
+                activeTab === "management" ? "" : "invisible"
+              }`}
+            >
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                {/* 購入日（左）・ステータス（右） */}
+                <div className="flex items-center">
+                  <label
+                    htmlFor="purchase-date"
+                    className="block text-sm font-medium text-gray-700 mr-2"
+                  >
+                    <strong>購入日:</strong>
+                  </label>
+                  <input
+                    type="date"
+                    id="purchase-date"
+                    value={purchaseDate}
+                    onChange={(e) => setPurchaseDate(e.target.value)}
+                    className={`block w-48 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm p-2 ${emptyDateClass(purchaseDate)}`}
+                  />
+                </div>
+                <div className="flex items-center">
+                  <label
+                    htmlFor="status-select-modal"
+                    className="block text-sm font-medium text-gray-700 mr-2"
+                  >
+                    <strong>ステータス:</strong>
+                  </label>
+                  <select
+                    id="status-select-modal"
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-gray-800 shadow-sm min-w-32"
+                  >
+                    <option value="">未設定</option>
+                    {statuses.map((status) => (
+                      <option key={status.id} value={status.id}>
+                        {status.status_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 読始日（左） */}
+                <div className="flex items-center">
+                  <label
+                    htmlFor="read-start-date"
+                    className="block text-sm font-medium text-gray-700 mr-2"
+                  >
+                    <strong>読始日:</strong>
+                  </label>
+                  <input
+                    type="date"
+                    id="read-start-date"
+                    value={readStartDate}
+                    onChange={(e) => setReadStartDate(e.target.value)}
+                    className={`block w-40 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm p-2 ${emptyDateClass(readStartDate)}`}
+                  />
+                </div>
+
+                {/* 読了日（右） */}
+                <div className="flex items-center">
+                  <label
+                    htmlFor="read-end-date"
+                    className="block text-sm font-medium text-gray-700 mr-2"
+                  >
+                    <strong>読了日:</strong>
+                  </label>
+                  <input
+                    type="date"
+                    id="read-end-date"
+                    value={readEndDate}
+                    onChange={(e) => setReadEndDate(e.target.value)}
+                    className={`block w-40 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm p-2 ${emptyDateClass(readEndDate)}`}
+                  />
+                </div>
               </div>
 
-              {/* 読始日（左） */}
-              <div className="flex items-center">
-                <label
-                  htmlFor="read-start-date"
-                  className="block text-sm font-medium text-gray-700 mr-2"
-                >
-                  <strong>読始日:</strong>
-                </label>
-                <input
-                  type="date"
-                  id="read-start-date"
-                  value={readStartDate}
-                  onChange={(e) => setReadStartDate(e.target.value)}
-                  className={`block w-40 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm p-2 ${emptyDateClass(readStartDate)}`}
-                />
+              {/* 星評価 */}
+              <div className="mt-4 flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700"><strong>評価:</strong></span>
+                <StarRating value={rating} onChange={setRating} />
               </div>
 
-              {/* 読了日（右） */}
-              <div className="flex items-center">
-                <label
-                  htmlFor="read-end-date"
-                  className="block text-sm font-medium text-gray-700 mr-2"
-                >
-                  <strong>読了日:</strong>
-                </label>
-                <input
-                  type="date"
-                  id="read-end-date"
-                  value={readEndDate}
-                  onChange={(e) => setReadEndDate(e.target.value)}
-                  className={`block w-40 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm p-2 ${emptyDateClass(readEndDate)}`}
-                />
+              {/* タグ入力（既存タグの候補から選ぶか、新しいタグ名を入力して追加） */}
+              <div className="mt-4">
+                <p className="text-sm font-medium text-gray-700"><strong>タグ:</strong></p>
+                <div className="mt-2">
+                  <TagInput tags={tags} value={selectedTags} onChange={setSelectedTags} />
+                </div>
               </div>
             </div>
 
-            {/* 星評価 */}
-            <div className="mt-4 flex items-center gap-2">
-              <span className="text-sm font-medium text-gray-700"><strong>評価:</strong></span>
-              <StarRating value={rating} onChange={setRating} />
+            <div
+              role="tabpanel"
+              id="tabpanel-review"
+              aria-labelledby="tab-review"
+              className={`col-start-1 row-start-1 min-w-0 pt-4 flex flex-col ${
+                activeTab === "review" ? "" : "invisible"
+              }`}
+            >
+              <MarkdownEditor
+                id="review"
+                label="読書メモ"
+                value={review ?? ""}
+                onChange={setReview}
+                disabled={review === null}
+                placeholder="読書メモを入力（Markdown対応）"
+              />
             </div>
-
-            {/* タグ入力（既存タグの候補から選ぶか、新しいタグ名を入力して追加） */}
-            <div className="mt-4">
-              <p className="text-sm font-medium text-gray-700"><strong>タグ:</strong></p>
-              <div className="mt-2">
-                <TagInput tags={tags} value={selectedTags} onChange={setSelectedTags} />
-              </div>
-            </div>
-          </div>
-
-          <div
-            role="tabpanel"
-            id="tabpanel-review"
-            aria-labelledby="tab-review"
-            hidden={activeTab !== "review"}
-            className="mt-4"
-          >
-            <MarkdownEditor
-              id="review"
-              label="読書メモ"
-              value={review ?? ""}
-              onChange={setReview}
-              disabled={review === null}
-              placeholder="読書メモを入力（Markdown対応）"
-            />
           </div>
         </div>
 

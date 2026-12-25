@@ -69,6 +69,7 @@ const buttonTitle = ({ label, key }) =>
 
 /**
  * Markdown対応のテキストエリア（編集・プレビューの切り替えと、編集ツールバー付き）
+ * 親が縦並びのflexなら、余っている高さいっぱいに広がる
  */
 function MarkdownEditor({ id, label, value, onChange, disabled = false, placeholder }) {
   const [isPreview, setIsPreview] = useState(false);
@@ -111,7 +112,7 @@ function MarkdownEditor({ id, label, value, onChange, disabled = false, placehol
     }`;
 
   return (
-    <div className="border border-gray-300 rounded-md shadow-sm focus-within:ring-2 focus-within:ring-blue-400">
+    <div className="grow flex flex-col border border-gray-300 rounded-md shadow-sm focus-within:ring-2 focus-within:ring-blue-400">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-1 bg-gray-100 border-b border-gray-300 rounded-t-md">
         <div className="flex gap-1">
           <button
@@ -131,68 +132,72 @@ function MarkdownEditor({ id, label, value, onChange, disabled = false, placehol
             プレビュー
           </button>
         </div>
-        {!isPreview && (
-          <div className="flex flex-wrap items-center" role="toolbar" aria-label="Markdownの書式">
-            {TOOLBAR.map((item, i) =>
-              item ? (
-                <button
-                  key={item.action}
-                  type="button"
-                  disabled={disabled}
-                  title={buttonTitle(item)}
-                  aria-label={item.label}
-                  className="p-1.5 rounded text-gray-600 hover:bg-gray-200 hover:text-gray-900 disabled:opacity-40"
-                  // テキストエリアのフォーカスと選択範囲を保つ
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => runAction(item.action)}
+        <div
+          className={`flex flex-wrap items-center ${isPreview ? "invisible" : ""}`}
+          role="toolbar"
+          aria-label="Markdownの書式"
+        >
+          {TOOLBAR.map((item, i) =>
+            item ? (
+              <button
+                key={item.action}
+                type="button"
+                disabled={disabled}
+                title={buttonTitle(item)}
+                aria-label={item.label}
+                className="p-1.5 rounded text-gray-600 hover:bg-gray-200 hover:text-gray-900 disabled:opacity-40"
+                // テキストエリアのフォーカスと選択範囲を保つ
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => runAction(item.action)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {item.icon}
-                  </svg>
-                </button>
-              ) : (
-                <span key={`separator-${i}`} className="w-px h-5 mx-1 bg-gray-300" />
-              )
+                  {item.icon}
+                </svg>
+              </button>
+            ) : (
+              <span key={`separator-${i}`} className="w-px h-5 mx-1 bg-gray-300" />
+            )
+          )}
+        </div>
+      </div>
+
+      <div className="relative grow flex flex-col">
+        {/* プレビューはテキストエリアに重ねる（切り替えても高さと「元に戻す」の履歴を保つ） */}
+        <textarea
+          ref={textareaRef}
+          id={id}
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          placeholder={placeholder}
+          // 16px未満だとiOSのSafariがフォーカス時に拡大するため、スマートフォンではtext-baseにする
+          className={`block grow w-full h-56 min-h-56 p-2 text-base sm:text-sm resize-y rounded-b-md focus:outline-none ${
+            isPreview ? "invisible" : ""
+          }`}
+        />
+        {isPreview && (
+          <div className="markdown-body absolute inset-0 overflow-y-auto p-3 text-sm">
+            {value.trim() ? (
+              <Markdown remarkPlugins={remarkPlugins} components={markdownComponents}>
+                {value}
+              </Markdown>
+            ) : (
+              <p className="text-gray-500">プレビューする内容がありません。</p>
             )}
           </div>
         )}
       </div>
-
-      {/* プレビュー中も「元に戻す」の履歴を残すため、テキストエリアは隠すだけにする */}
-      <textarea
-        ref={textareaRef}
-        id={id}
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        disabled={disabled}
-        placeholder={placeholder}
-        // 16px未満だとiOSのSafariがフォーカス時に拡大するため、スマートフォンではtext-baseにする
-        className={`w-full h-56 p-2 text-base sm:text-sm resize-y rounded-b-md focus:outline-none ${
-          isPreview ? "hidden" : "block"
-        }`}
-      />
-      {isPreview && (
-        <div className="markdown-body min-h-56 p-3 text-sm">
-          {value.trim() ? (
-            <Markdown remarkPlugins={remarkPlugins} components={markdownComponents}>
-              {value}
-            </Markdown>
-          ) : (
-            <p className="text-gray-500">プレビューする内容がありません。</p>
-          )}
-        </div>
-      )}
     </div>
   );
 }
