@@ -218,7 +218,7 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-lg md:max-w-xl max-h-[90dvh] flex flex-col">
+      <div className="bg-white rounded-lg shadow-lg w-full max-w-lg md:max-w-xl max-h-[calc(100dvh-2rem)] flex flex-col">
         {/* 本文: 画面に収まらないとき（スマートフォンなど）は本文だけスクロールする */}
         <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain min-h-0 flex-1">
           <h2 className="text-xl font-bold mb-4 text-center md:text-left">
@@ -233,7 +233,7 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
                 className="w-40 md:w-48 h-auto mb-4 md:mb-0 rounded"
               />
             </div>
-            <div className="flex-1 space-y-2">
+            <div className="flex-1 min-w-0 space-y-2">
               <p>
                 <strong>著者:</strong> {book.author_names || "-"}
               </p>
@@ -257,14 +257,14 @@ const BookDetailModal = ({ book, onClose, onUpdate }) => {
                 <strong>ISBN-13:</strong> {book.isbn || "-"}
               </p>
               <div className="flex items-center">
-                <label htmlFor="format-select-modal" className="mr-2">
+                <label htmlFor="format-select-modal" className="mr-2 shrink-0 whitespace-nowrap">
                   <strong>判型:</strong>
                 </label>
                 <select
                   id="format-select-modal"
                   value={selectedFormat}
                   onChange={(e) => setSelectedFormat(e.target.value)}
-                  className="px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-gray-800 shadow-sm min-w-32"
+                  className="px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-gray-800 shadow-sm min-w-0"
                 >
                   {/* 判型一覧の取得前や未設定のときに表示する */}
                   {(selectedFormat === "" || formats.length === 0) && (
