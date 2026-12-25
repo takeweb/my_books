@@ -17,6 +17,10 @@
         "@tailwindcss/vite": "^4.1.18",
         "react": "^19.2.3",
         "react-dom": "^19.2.3",
+        "react-markdown": "^10.1.0",
+        "remark-breaks": "^4.0.0",
+        "remark-cjk-friendly": "^2.3.6",
+        "remark-gfm": "^4.0.1",
         "tailwindcss": "^4.1.18"
     }
 }
