@@ -134,6 +134,23 @@ export async function getStatusSelectData(supabaseClient) {
 }
 
 /**
+ * 判型のリストを取得する関数
+ * @param {object} supabaseClient - Supabaseクライアントインスタンス
+ * @returns {Promise<Array>} 判型のリスト（id, format_name を含む）
+ */
+export async function getFormatSelectData(supabaseClient) {
+  const { data, error } = await supabaseClient
+    .from("formats")
+    .select("id, format_name")
+    .order("id");
+  if (error) {
+    console.error("判型取得エラー:", error);
+    return [];
+  }
+  return data || [];
+}
+
+/**
  * タグのリストを取得する関数
  * @param {object} supabaseClient - Supabaseクライアントインスタンス
  * @returns {Promise<Array>} タグのリスト（id, tag_name, genre_id, parent_id を含む）
