@@ -176,6 +176,35 @@ function toggleLines(text, start, end, style) {
   return { from, to, insert, selStart: from, selEnd: from + insert.length };
 }
 
+/**
+ * リストの行で改行したときに、次の行へ記号を引き継ぐ（番号は1つ進め、タスクは未完了にする）
+ * 記号だけの行で改行したときは、記号を消してリストを終える
+ * @returns 本文の置き換え方。リストの行でなければ null（通常の改行にする）
+ */
+export function continueList(text, start, end) {
+  const from = text.lastIndexOf("\n", start - 1) + 1;
+  const nextBreak = text.indexOf("\n", start);
+  const line = text.slice(from, nextBreak === -1 ? text.length : nextBreak);
+
+  const prefix = line.match(LIST_PREFIX)?.[0];
+  // カーソルが記号より前や途中にあるときは引き継がない
+  if (!prefix || start < from + prefix.length) return null;
+  // コードブロックの中（開始の ``` が閉じられていない位置）では引き継がない
+  const fences = text.slice(0, from).match(/^\s*```/gm) || [];
+  if (fences.length % 2 === 1) return null;
+
+  if (start === end && line.slice(prefix.length).trim() === "") {
+    return { from, to: from + line.length, insert: "", selStart: from, selEnd: from };
+  }
+
+  const nextPrefix = prefix
+    .replace(/\d+/, (n) => String(Number(n) + 1))
+    .replace(/\[[xX]\]/, "[ ]");
+  const insert = `\n${nextPrefix}`;
+  const pos = start + insert.length;
+  return { from: start, to: end, insert, selStart: pos, selEnd: pos };
+}
+
 export const markdownActions = {
   heading: (text, start, end) => toggleLines(text, start, end, LINE_STYLES.heading),
   bold: (text, start, end) => toggleEmphasis(text, start, end, 2),

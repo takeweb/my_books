@@ -3,7 +3,7 @@ import Markdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
-import { markdownActions } from "../libs/markdownEdit";
+import { continueList, markdownActions } from "../libs/markdownEdit";
 
 // remarkCjkFriendly: 「**「強調」**です」のような日本語の文中の装飾を認識させる
 const remarkPlugins = [remarkGfm, remarkBreaks, remarkCjkFriendly];
@@ -75,14 +75,13 @@ function MarkdownEditor({ id, label, value, onChange, disabled = false, placehol
   const [isPreview, setIsPreview] = useState(true);
   const textareaRef = useRef(null);
 
-  const runAction = (action) => {
+  // 編集処理を実行する。置き換えるものがなければ false を返す
+  const runEdit = (edit) => {
     const textarea = textareaRef.current;
-    if (!textarea || disabled) return;
-    const { from, to, insert, selStart, selEnd } = markdownActions[action](
-      textarea.value,
-      textarea.selectionStart,
-      textarea.selectionEnd
-    );
+    if (!textarea || disabled) return false;
+    const result = edit(textarea.value, textarea.selectionStart, textarea.selectionEnd);
+    if (!result) return false;
+    const { from, to, insert, selStart, selEnd } = result;
 
     textarea.focus();
     textarea.setSelectionRange(from, to);
@@ -95,15 +94,22 @@ function MarkdownEditor({ id, label, value, onChange, disabled = false, placehol
       textarea.dispatchEvent(new Event("input", { bubbles: true }));
     }
     textarea.setSelectionRange(selStart, selEnd);
+    return true;
   };
 
   const handleKeyDown = (e) => {
+    // 日本語変換を確定するEnterは除く（Safariでは isComposing が false になるため keyCode も見る）
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (runEdit(continueList)) e.preventDefault();
+      return;
+    }
     const hasModifier = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
-    if (!hasModifier || e.shiftKey || e.altKey || e.nativeEvent.isComposing) return;
+    if (!hasModifier || e.shiftKey || e.altKey) return;
     const item = TOOLBAR.find((t) => t?.key === e.key.toLowerCase());
     if (!item) return;
     e.preventDefault();
-    runAction(item.action);
+    runEdit(markdownActions[item.action]);
   };
 
   const modeClass = (active) =>
@@ -148,7 +154,7 @@ function MarkdownEditor({ id, label, value, onChange, disabled = false, placehol
                 className="p-1.5 rounded text-gray-600 hover:bg-gray-200 hover:text-gray-900 disabled:opacity-40"
                 // テキストエリアのフォーカスと選択範囲を保つ
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => runAction(item.action)}
+                onClick={() => runEdit(markdownActions[item.action])}
               >
                 <svg
                   viewBox="0 0 24 24"
