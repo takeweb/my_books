@@ -18,7 +18,7 @@ const TABS = [
   { id: "review", label: "読書メモ" },
 ];
 
-const BookDetailModal = ({ book, initialTab = "management", onClose, onUpdate }) => {
+const BookDetailModal = ({ book, onClose, onUpdate }) => {
   if (!book) return null; // bookがnullの場合は何も表示しない
 
   const [purchaseDate, setPurchaseDate] = useState(book.purchase_date || ""); // 購入日
@@ -30,7 +30,7 @@ const BookDetailModal = ({ book, initialTab = "management", onClose, onUpdate })
   const [selectedStatus, setSelectedStatus] = useState(""); // 選択されたステータス
   const [rating, setRating] = useState(null); // 星評価（1〜5、nullは未評価）
   const [review, setReview] = useState(null); // 読書メモ（Markdown、nullは未取得）
-  const [activeTab, setActiveTab] = useState(initialTab); // 表示中のタブ
+  const [activeTab, setActiveTab] = useState("management"); // 表示中のタブ
   const [formats, setFormats] = useState([]); // 判型一覧
   const initialFormatId = book.format_id != null ? String(book.format_id) : "";
   const [selectedFormat, setSelectedFormat] = useState(initialFormatId); // 選択された判型
@@ -203,7 +203,7 @@ const BookDetailModal = ({ book, initialTab = "management", onClose, onUpdate })
 
       // 親コンポーネントに更新を通知
       if (onUpdate) {
-        onUpdate({ tagsCreated: createdTags.length > 0, savedTab: activeTab });
+        onUpdate({ tagsCreated: createdTags.length > 0 });
       }
 
       onClose();
