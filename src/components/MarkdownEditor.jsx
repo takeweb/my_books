@@ -68,11 +68,11 @@ const buttonTitle = ({ label, key }) =>
   key ? `${label}（${isMac ? "⌘" : "Ctrl+"}${key.toUpperCase()}）` : label;
 
 /**
- * Markdown対応のテキストエリア（編集・プレビューの切り替えと、編集ツールバー付き）
+ * Markdown対応のテキストエリア（編集・プレビューの切り替えと、編集ツールバー付き）。最初はプレビューを表示する
  * 親が縦並びのflexなら、余っている高さいっぱいに広がる
  */
 function MarkdownEditor({ id, label, value, onChange, disabled = false, placeholder }) {
-  const [isPreview, setIsPreview] = useState(false);
+  const [isPreview, setIsPreview] = useState(true);
   const textareaRef = useRef(null);
 
   const runAction = (action) => {
@@ -193,7 +193,8 @@ function MarkdownEditor({ id, label, value, onChange, disabled = false, placehol
                 {value}
               </Markdown>
             ) : (
-              <p className="text-gray-500">プレビューする内容がありません。</p>
+              // 内容の取得前（disabled）は、空と決まっていないので表示しない
+              !disabled && <p className="text-gray-500">プレビューする内容がありません。</p>
             )}
           </div>
         )}

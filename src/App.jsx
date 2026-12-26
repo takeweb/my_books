@@ -34,6 +34,7 @@ function App() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedBook, setSelectedBook] = useState(null);
+  const [savedTabs, setSavedTabs] = useState({}); // 編集ダイアログで最後に保存したときのタブ（本のidごと）
 
   // ページ変更時に上部へスクロール
   const handleSetCurrentPage = (page) => {
@@ -237,8 +238,11 @@ function App() {
               />
               <BookDetailModal
                 book={selectedBook}
+                initialTab={savedTabs[selectedBook?.id]}
                 onClose={() => setSelectedBook(null)}
-                onUpdate={({ tagsCreated } = {}) => {
+                onUpdate={({ tagsCreated, savedTab } = {}) => {
+                  // 同じ本を開き直したときに、保存したときのタブを表示する
+                  setSavedTabs((prev) => ({ ...prev, [selectedBook.id]: savedTab }));
                   // 新しいタグを作ったときはタグ一覧を取り直す（書籍データは tags の変更で再取得される）
                   if (tagsCreated) {
                     getTagSelectData(supabase).then((tags) => setTags(tags || []));
